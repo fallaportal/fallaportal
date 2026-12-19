@@ -132,7 +132,11 @@ body:has(#login-screen:not(.hidden)) #mobile-nav,body:has(#noauth-screen:not(.hi
 .pv-det>summary{cursor:pointer;font-size:12px;color:var(--text2);margin-top:8px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
 @media(max-width:768px){
-  .row2{grid-template-columns:1fr}
+  .row2{grid-template-columns:minmax(0,1fr)}   /* 1fr sol no baixa mai de l'ample del contingut: una àrea de nom llarg eixamplava tot el Dashboard */
+  #dash-full .metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #dash-areas .area-name{white-space:normal;overflow-wrap:anywhere}
+  #dash-areas .area-bar-wrap{width:56px}
+  #dash-recent .rec-area{flex-shrink:1;min-width:0;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .main{margin-left:0;padding:12px 10px 80px}
   .sidebar{display:none}
   .mobile-nav{display:flex!important}
@@ -436,7 +440,7 @@ tr:hover td{background:var(--bg2)}
   .card{padding:12px!important;}
   .metric-value{font-size:22px!important;}
   .metrics{grid-template-columns:1fr 1fr!important;gap:8px!important;}
-  .row2{grid-template-columns:1fr!important;}
+  .row2{grid-template-columns:minmax(0,1fr)!important;}
   .row1{grid-template-columns:1fr!important;}
   .field-row{flex-direction:column!important;}
   .field-row .field{width:100%!important;}
@@ -448,6 +452,7 @@ tr:hover td{background:var(--bg2)}
   .modal-inner{padding:14px!important;}
   .modal{margin:8px!important;max-height:calc(100vh - 60px)!important;overflow-y:auto!important;}
 }
+@media(max-width:340px){#dash-full .metric{padding:12px 10px}#dash-full .metric-value{font-size:19px!important}#dash-areas .area-bar-wrap{display:none}}   /* mòbils de 320 px: ni un import llarg ni el nom de l'àrea hi cabien */
 
     @keyframes spin{to{transform:rotate(360deg)}}
     </style>
@@ -461,7 +466,7 @@ tr:hover td{background:var(--bg2)}
     <div class="login-logo">Falla <span>Portal</span></div>
     <div class="login-sub">Sistema de gestió financera</div>
     <div class="login-fiscal">Any fiscal 26/27 · Abr 2026 – Mar 2027</div>
-    <div style="font-size:11px;color:var(--text3);margin-top:4px;opacity:.7">v4.5.5</div>
+    <div style="font-size:11px;color:var(--text3);margin-top:4px;opacity:.7">v4.5.6</div>
     <div id="login-step-boot" class="login-boot">Comprovant la sessió…</div>
     <div id="login-step-email" class="hidden">
       <label class="login-lbl" for="login-email">Correu electrònic</label>
@@ -514,7 +519,7 @@ tr:hover td{background:var(--bg2)}
     <div class="sb-bottom">
       <div class="sync-ind" style="display:flex;align-items:center;justify-content:space-between"><div style="display:flex;align-items:center;gap:6px"><div class="sync-dot" id="sync-dot"></div><span id="sync-text">Sincronitzat</span></div><button onclick="manualRefresh()" title="Actualitzar dades" style="background:none;border:none;cursor:pointer;padding:2px 4px;color:var(--text2);font-size:14px;line-height:1"><i class="ti ti-refresh"></i></button></div>
       <button class="btn-logout" onclick="signOut()"><i class="ti ti-logout" style="font-size:14px"></i> Tancar sessió</button>
-      <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:8px;opacity:.6">Falla Portal · v4.5.5</div>
+      <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:8px;opacity:.6">Falla Portal · v4.5.6</div>
     </div>
   </div>
 
@@ -1265,7 +1270,7 @@ tr:hover td{background:var(--bg2)}
   </div>
   <div id="mob-menu-items"></div>
   <div onclick="signOut();closeMobMenu()" style="padding:12px 20px;font-size:14px;display:flex;align-items:center;gap:12px;cursor:pointer;color:var(--red)"><i class="ti ti-logout" style="font-size:18px"></i> Tancar sessió</div>
-  <div style="padding:6px 20px 8px;font-size:11px;color:var(--text3);text-align:center">Falla Portal · v4.5.5</div>
+  <div style="padding:6px 20px 8px;font-size:11px;color:var(--text3);text-align:center">Falla Portal · v4.5.6</div>
 </div>
 
 <div class="modal-overlay" id="modal-fons-confirm">
