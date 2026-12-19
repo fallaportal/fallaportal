@@ -1,7 +1,9 @@
 # Work Stream Status — Falla Portal
 ## Snapshot Date: 2026-11-09
-## Versió en producció: v4.5.2 (a `main`, amb Supabase, a `app.fallaportal.es`; publicada el 14/11) · etiqueta `pre-supabase` = versió amb Google Sheets
-## En local, sense publicar: v4.5.3 (detall de cada línia de l'Estat de Resultats; vegeu la nota de sota)
+## Versió en producció: v4.5.4 (a `main`, amb Supabase, a `app.fallaportal.es`; publicada el 19/12) · etiqueta `pre-supabase` = versió amb Google Sheets
+## En local, sense publicar: res de l'app
+
+> **Fons delegats: el responsable d'àrea veu els seus fons (v4.5.4, 19/12; avís de Maria José)**: la pantalla Fons delegats d'un responsable d'àrea només llistava les persones assignades a una delegació del seu abast. Qui només està assignat a l'àrea (sense cap delegació) no hi eixia, ni a la llista ni al total, i veia 0,00 € encara que l'inici del mòbil deia el saldo bo. Ara la persona sempre hi és. Si no està dins del seu abast d'edició, la seua targeta és només de consulta (el servidor, `app.pot_editar_fons`, no li deixa registrar lliuraments ni devolucions). A més, la targeta Fons delegats del Dashboard mostra el signe menys als saldos negatius (abans −830 es veia 830). Les dades de la base eren correctes: no s'hi ha tocat res. Provat amb l'app i la base reals (pont amb RLS, es desfà). Publicada el 19/12. **Pendent de decidir**: al Dashboard, qui no ho veu tot veu també els saldos de les persones que només estan assignades a una àrea (Juanba Mafé, Maria José), perquè el filtre deixa passar qui no té cap delegació; per això el «Total fons» no és només el de la seua àrea.
 
 > **Actualització de l'app al mòbil (v4.4.4, 9/11)**: el mòbil seguia servint la versió anterior després de publicar perquè GitHub Pages envia `Cache-Control: max-age=600` i el `fetch` de la navegació del service worker passava per la caché HTTP. Ara `sw.js` navega amb `cache:'no-store'` i el registre usa `updateViaCache:'none'`: el pròxim `push` es veu en obrir l'app (sense esperar 10 minuts). La v4.4.3→4.4.4 es carrega, això sí, amb la caché antiga: si el mòbil encara diu 4.4.2/4.4.3, obri `app.fallaportal.es` en una pestanya del navegador (o espera 10 minuts) i reobri l'app. La versió és al menú «Més».
 

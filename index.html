@@ -461,7 +461,7 @@ tr:hover td{background:var(--bg2)}
     <div class="login-logo">Falla <span>Portal</span></div>
     <div class="login-sub">Sistema de gestió financera</div>
     <div class="login-fiscal">Any fiscal 26/27 · Abr 2026 – Mar 2027</div>
-    <div style="font-size:11px;color:var(--text3);margin-top:4px;opacity:.7">v4.5.3</div>
+    <div style="font-size:11px;color:var(--text3);margin-top:4px;opacity:.7">v4.5.4</div>
     <div id="login-step-boot" class="login-boot">Comprovant la sessió…</div>
     <div id="login-step-email" class="hidden">
       <label class="login-lbl" for="login-email">Correu electrònic</label>
@@ -514,7 +514,7 @@ tr:hover td{background:var(--bg2)}
     <div class="sb-bottom">
       <div class="sync-ind" style="display:flex;align-items:center;justify-content:space-between"><div style="display:flex;align-items:center;gap:6px"><div class="sync-dot" id="sync-dot"></div><span id="sync-text">Sincronitzat</span></div><button onclick="manualRefresh()" title="Actualitzar dades" style="background:none;border:none;cursor:pointer;padding:2px 4px;color:var(--text2);font-size:14px;line-height:1"><i class="ti ti-refresh"></i></button></div>
       <button class="btn-logout" onclick="signOut()"><i class="ti ti-logout" style="font-size:14px"></i> Tancar sessió</button>
-      <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:8px;opacity:.6">Falla Portal · v4.5.3</div>
+      <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:8px;opacity:.6">Falla Portal · v4.5.4</div>
     </div>
   </div>
 
@@ -1265,7 +1265,7 @@ tr:hover td{background:var(--bg2)}
   </div>
   <div id="mob-menu-items"></div>
   <div onclick="signOut();closeMobMenu()" style="padding:12px 20px;font-size:14px;display:flex;align-items:center;gap:12px;cursor:pointer;color:var(--red)"><i class="ti ti-logout" style="font-size:18px"></i> Tancar sessió</div>
-  <div style="padding:6px 20px 8px;font-size:11px;color:var(--text3);text-align:center">Falla Portal · v4.5.3</div>
+  <div style="padding:6px 20px 8px;font-size:11px;color:var(--text3);text-align:center">Falla Portal · v4.5.4</div>
 </div>
 
 <div class="modal-overlay" id="modal-fons-confirm">
@@ -4126,7 +4126,7 @@ function renderDashboard(){
     const total2=llista.reduce(function(s,x){return s+x.saldo;},0);
     let fonsHtml='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:8px;border-bottom:0.5px solid var(--border);cursor:pointer" onclick="showPage(\'lliurament\')">'
       +'<span style="font-size:13px;color:var(--text2)">Total fons</span>'
-      +'<span style="font-size:20px;font-weight:700;color:'+(total2>0?'var(--green)':'var(--text2)')+'">'+fmtD(total2)+'</span></div>';
+      +'<span style="font-size:20px;font-weight:700;color:'+(total2>0?'var(--green)':total2<0?'var(--red)':'var(--text2)')+'">'+_mhSaldo(total2)+'</span></div>';
     fonsHtml+='<div style="max-height:220px;overflow-y:auto">';
     const ambSaldo=llista.filter(function(x){return x.saldo!==0;});
     if(!ambSaldo.length){
@@ -4135,7 +4135,7 @@ function renderDashboard(){
       ambSaldo.slice(0,10).forEach(function(x){
         const ini=x.u.nom.split(' ').slice(0,2).map(function(w){return w[0]||'';}).join('').toUpperCase();
         const col=x.saldo>0?'var(--green)':x.saldo<0?'var(--red)':'var(--text3)';
-        fonsHtml+='<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:0.5px solid var(--border);cursor:pointer" onclick="showPage(\'lliurament\')"><div class="fons-av" style="width:28px;height:28px;font-size:11px">'+ini+'</div><div style="flex:1;font-size:13px">'+x.u.nom+'</div><div style="font-weight:500;font-size:13px;color:'+col+'">'+fmtD(x.saldo)+'</div></div>';
+        fonsHtml+='<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:0.5px solid var(--border);cursor:pointer" onclick="showPage(\'lliurament\')"><div class="fons-av" style="width:28px;height:28px;font-size:11px">'+ini+'</div><div style="flex:1;font-size:13px">'+x.u.nom+'</div><div style="font-weight:500;font-size:13px;color:'+col+'">'+_mhSaldo(x.saldo)+'</div></div>';
       });
       if(ambSaldo.length>10){fonsHtml+='<div style="font-size:12px;color:var(--text3);text-align:center;padding:6px">... i '+(ambSaldo.length-10)+' més</div>';}
     }
@@ -4899,16 +4899,19 @@ function renderFons(){
       (delegats.length?delegats.map(function(u){return renderFonsCard(u);}).join(''):'<div class="card"><div style="color:var(--text3)">No hi ha delegats configurats.</div></div>');
     populateDelegatSelects();
   }else if(tensRol('area')){
-    // Responsable d'àrea: veu fons de tots els delegats de les seues delegacions
+    // Responsable d'àrea: veu els seus fons i els de tots els delegats de les seues delegacions
     const myDelegsF=getMyDelegacions();
     const af=getAnyFiscal();
-    const delegats=(DB.config.usuaris||[]).filter(function(u){
-      if(u.rol==='noauth')return false;
-      // Usuari assignat a alguna delegació del meu scope via directiva
-      const assigns=getDirectivaAny(af);
-      return assigns.some(function(a){
+    const jo=getUsuari();
+    // Usuari assignat a alguna delegació del meu scope via directiva
+    const enAbast=function(u){
+      return getDirectivaAny(af).some(function(a){
         return a.tipus==='delegacio'&&myDelegsF.includes(a.id)&&a.userId===u.id;
       });
+    };
+    // Qui només està assignat a l'àrea (sense cap delegació) també ha de veure els seus fons: abans no eixia a la llista ni al total.
+    const delegats=(DB.config.usuaris||[]).filter(function(u){
+      return u.rol!=='noauth'&&(u.id===jo.id||enAbast(u));
     }).sort(function(a,b){return a.nom.localeCompare(b.nom,'ca');});
     var totFA=delegats.reduce(function(s,u){
       var fu=(DB.fons||[]).filter(function(f){return(!f.anyFiscal||f.anyFiscal===af)&&(f.delegId===u.id||(f.delegEmail||'').toLowerCase()===(u.email||'').toLowerCase());});
@@ -4925,7 +4928,7 @@ function renderFons(){
         '<div><div style="font-size:13px;color:var(--text2)">Fons en mans dels delegats de la teva àrea</div>'+
         '<div style="font-size:11px;color:var(--text3)">Any fiscal '+af+'</div></div>'+
         '<div style="text-align:right"><div style="font-size:26px;font-weight:700;color:'+cTA+'">'+fmtD(totFA)+'</div></div></div>'+
-      (delegats.length?delegats.map(function(u){return renderFonsCard(u);}).join(''):'<div class="card"><div style="color:var(--text3)">No hi ha delegats assignats a les teves delegacions.</div></div>');
+      (delegats.length?delegats.map(function(u){return renderFonsCard(u,!enAbast(u));}).join(''):'<div class="card"><div style="color:var(--text3)">No hi ha delegats assignats a les teves delegacions.</div></div>');
   }else{
     const email=currentUser?.email;
     const rebuts=(DB.fons||[]).filter(f=>f.delegEmail===email&&f.tipus==='lliurament').reduce((s,f)=>s+f.import,0);
@@ -4980,7 +4983,8 @@ function anarATancarEvent(evId){
   },50);
 }
 
-function renderFonsCard(u){
+// nomesConsulta: sense botons de lliurar, tornar o esborrar (el servidor no els deixa a qui no té la persona dins del seu abast)
+function renderFonsCard(u,nomesConsulta){
   const af=getAnyFiscal();
   const fonsArr=(DB.fons||[]).filter(function(f){
     return(f.anyFiscal===af||!f.anyFiscal)&&(f.delegId===u.id||(f.delegEmail||'').toLowerCase()===(u.email||'').toLowerCase());
@@ -5000,7 +5004,7 @@ function renderFonsCard(u){
   const histHtml=fonsArr.length?
     '<div style="margin-top:10px;border-top:0.5px solid var(--border);padding-top:8px">'+
     fonsArr.sort(sortByData).map(function(f){
-      const canDel=modulEdita('fons',true)||((f.registratPer||'').toLowerCase()===myEmail);
+      const canDel=!nomesConsulta&&(modulEdita('fons',true)||((f.registratPer||'').toLowerCase()===myEmail));
       const isLl=f.tipus==='lliurament'||f.tipus==='regularitzacio';
       const isGastF=f.tipus==='gast_fons';
       const isAvanc=f.tipus==='avanc';
@@ -5034,10 +5038,10 @@ function renderFonsCard(u){
     '<div style="height:5px;background:var(--border);border-radius:3px;overflow:hidden;margin-bottom:8px">'+
       '<div style="height:100%;border-radius:3px;width:'+pct+'%;background:'+(pct>=100?'var(--red)':pct>=75?'var(--amber)':'var(--green)')+'"></div>'+
     '</div>'+
-    '<div style="display:flex;gap:6px">'+
+    (nomesConsulta?'':'<div style="display:flex;gap:6px">'+
       '<button class="btn" style="font-size:12px" data-uid="'+u.id+'" onclick="event.stopPropagation();openLliuramentFor(this.dataset.uid)"><i class="ti ti-plus"></i> Lliurar fons</button>'+
       '<button class="btn" style="font-size:12px" data-uid="'+u.id+'" onclick="event.stopPropagation();openDevolucioFor(this.dataset.uid)"><i class="ti ti-corner-down-left"></i> Devolució</button>'+
-    (saldo<0?'<button class="btn" style="font-size:12px;border-color:var(--amber);color:var(--amber)" data-uid="'+u.id+'" onclick="event.stopPropagation();openReintegramentFor(this.dataset.uid)"><i class="ti ti-coin"></i> Reintegrament</button>':'')+'</div>'+histHtml+
+    (saldo<0?'<button class="btn" style="font-size:12px;border-color:var(--amber);color:var(--amber)" data-uid="'+u.id+'" onclick="event.stopPropagation();openReintegramentFor(this.dataset.uid)"><i class="ti ti-coin"></i> Reintegrament</button>':'')+'</div>')+histHtml+
     '</div>'
     ):'')+
   '</div>';
