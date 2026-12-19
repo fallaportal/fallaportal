@@ -82,7 +82,7 @@ body:has(#login-screen:not(.hidden)) #mobile-nav,body:has(#noauth-screen:not(.hi
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
 .btn-logout{width:100%;padding:7px;border-radius:var(--r);border:0.5px solid var(--border);background:transparent;font-size:12px;color:var(--text2);display:flex;align-items:center;gap:6px;justify-content:center;margin-top:8px}
 .btn-logout:hover{background:var(--bg2)}
-.main{margin-left:260px;flex:1;padding:24px;min-height:100vh}
+.main{margin-left:260px;flex:1;min-width:0;padding:24px;min-height:100vh}   /* min-width:0: sense açò una taula ampla eixampla tota la pàgina en compte de desplaçar-se dins de la seua targeta */
 .page{display:none}.page.active{display:block}
 .page-title{font-size:24px;font-weight:600;margin-bottom:4px}
 .page-sub{font-size:14px;color:var(--text2);margin-bottom:16px}.af-badge{display:inline-flex;align-items:center;gap:6px;background:var(--blue-bg);color:var(--blue-text);border:0.5px solid var(--blue);border-radius:20px;padding:4px 12px;font-size:13px;font-weight:600;margin-bottom:16px}
@@ -131,12 +131,16 @@ body:has(#login-screen:not(.hidden)) #mobile-nav,body:has(#noauth-screen:not(.hi
 .pv-t{display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--bg2);border-radius:var(--r);padding:6px 10px;font-size:13px}
 .pv-det>summary{cursor:pointer;font-size:12px;color:var(--text2);margin-top:8px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
-@media(max-width:768px){
-  .row2{grid-template-columns:minmax(0,1fr)}   /* 1fr sol no baixa mai de l'ample del contingut: una àrea de nom llarg eixamplava tot el Dashboard */
-  #dash-full .metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+/* Tauletes i finestres estretes: les dues targetes del Dashboard no hi caben amb els noms en una línia */
+@media(max-width:1270px){
+  .row2{grid-template-columns:repeat(2,minmax(0,1fr))}
   #dash-areas .area-name{white-space:normal;overflow-wrap:anywhere}
   #dash-areas .area-bar-wrap{width:56px}
   #dash-recent .rec-area{flex-shrink:1;min-width:0;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media(max-width:768px){
+  .row2{grid-template-columns:minmax(0,1fr)}   /* 1fr sol no baixa mai de l'ample del contingut: una àrea de nom llarg eixamplava tot el Dashboard */
+  #dash-full .metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   .main{margin-left:0;padding:12px 10px 80px}
   .sidebar{display:none}
   .mobile-nav{display:flex!important}
@@ -439,7 +443,7 @@ tr:hover td{background:var(--bg2)}
   .page-title{font-size:20px!important;}
   .card{padding:12px!important;}
   .metric-value{font-size:22px!important;}
-  .metrics{grid-template-columns:1fr 1fr!important;gap:8px!important;}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;}
   .row2{grid-template-columns:minmax(0,1fr)!important;}
   .row1{grid-template-columns:1fr!important;}
   .field-row{flex-direction:column!important;}
@@ -452,7 +456,59 @@ tr:hover td{background:var(--bg2)}
   .modal-inner{padding:14px!important;}
   .modal{margin:8px!important;max-height:calc(100vh - 60px)!important;overflow-y:auto!important;}
 }
-@media(max-width:340px){#dash-full .metric{padding:12px 10px}#dash-full .metric-value{font-size:19px!important}#dash-areas .area-bar-wrap{display:none}}   /* mòbils de 320 px: ni un import llarg ni el nom de l'àrea hi cabien */
+.cb-bot{display:contents}
+/* Historial al mòbil: cada moviment és una fitxa (concepte i import a dalt) en compte d'una fila de 950 px; la capçalera queda com a botons d'ordenar */
+@media(max-width:768px){
+  #page-historial table,#page-historial tbody{display:block}
+  #hist-thead{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-bottom:10px;border-bottom:0.5px solid var(--border)}
+  #hist-thead::before{content:'Ordena per';font-size:12px;color:var(--text3)}
+  #hist-thead th{border:0.5px solid var(--border2);border-radius:14px;padding:4px 10px!important;font-size:12px;font-weight:500;color:var(--text2)}
+  #hist-thead th:last-child{display:none}
+  #hist-tbody tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"con con imp" "dat are are" "eve eve eve" "via res bot";column-gap:8px;align-items:center;padding:10px 0;border-bottom:0.5px solid var(--border);white-space:normal!important}
+  #hist-tbody tr:last-child{border-bottom:none}
+  #hist-tbody td{border:none;padding:1px 0!important;max-width:none!important;white-space:normal;overflow-wrap:anywhere;background:none!important}
+  #hist-tbody td:nth-child(1){grid-area:dat;color:var(--text2);white-space:nowrap;align-self:start}
+  #hist-tbody td:nth-child(2){grid-area:con;font-size:14px;font-weight:500;align-self:start}
+  #hist-tbody td:nth-child(3){grid-area:are}
+  #hist-tbody td:nth-child(4){grid-area:eve}
+  #hist-tbody td:nth-child(5){grid-area:via;color:var(--text2);white-space:nowrap}
+  #hist-tbody td:nth-child(6){grid-area:res}
+  #hist-tbody td:nth-child(7){grid-area:imp;font-size:14px;white-space:nowrap;align-self:start}
+  #hist-tbody td:nth-child(8){grid-area:bot}
+  #hist-tbody td.buit{display:none}
+  .pa-cap{flex-wrap:wrap;justify-content:flex-end}
+  .pa-cap>.pa-nom{flex:1 1 calc(100% - 30px)!important}
+  /* Pressupostos: el nom ocupa la línia i els tres imports van davall */
+  #page-pressupostos .deleg-head{justify-content:flex-end}
+  #page-pressupostos .deleg-head>div{flex:1 1 calc(100% - 30px)!important}
+  .pa-tot{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+  .pa-tot .metric{padding:10px 8px}
+  .pa-tot .metric-label{font-size:12px;margin-bottom:4px}
+  .pa-tot .metric-value{font-size:17px!important;white-space:nowrap}
+  .pa-estat{flex-wrap:wrap}
+  .pa-estat>div{flex:1 1 calc(100% - 40px)!important}
+  /* Previsió */
+  .pv-tile .v{font-size:17px}.pv-tile.heroi .v{font-size:21px}
+  .pv-mes .nom{flex-wrap:wrap}
+  #page-fallesapp .card>div>div{min-width:0;overflow-wrap:anywhere}
+  .pv-cmp>summary{flex-wrap:wrap;gap:8px}
+  .pv-cmp>summary>*{flex:1 1 100%!important}
+  /* Configuració: regles i bancs, amb els botons davall */
+  .rg-fila{flex-wrap:wrap;justify-content:flex-end}
+  .rg-fila>.rg-cos{flex:1 1 calc(100% - 40px)!important}
+  .cb-fila{flex-wrap:wrap}
+  .cb-fila>.cb-nom{min-width:0;flex-basis:120px!important;overflow-wrap:anywhere}
+  .cb-fila>.cb-sal{margin-right:0!important}
+  .cb-fila>.cb-bot{display:flex;justify-content:flex-end;flex:0 0 100%}
+  .cb-fila>.cb-inv{display:none}
+}
+@media(max-width:340px){
+  .metrics .metric{padding:12px 10px}.metrics .metric-value{font-size:19px!important}#dash-areas .area-bar-wrap{display:none}
+  .pa-tot .metric-value{font-size:14px!important}
+  #page-pressupostos .deleg-block{margin-left:0!important}
+  #page-pressupostos .deleg-body>div{padding-left:14px!important}
+  .pv-mes{padding:10px 7px}.pv-mes .f{font-size:11px}
+}   /* mòbils de 320 px: ni un import llarg ni el nom de l'àrea hi cabien */
 
     @keyframes spin{to{transform:rotate(360deg)}}
     </style>
@@ -466,7 +522,7 @@ tr:hover td{background:var(--bg2)}
     <div class="login-logo">Falla <span>Portal</span></div>
     <div class="login-sub">Sistema de gestió financera</div>
     <div class="login-fiscal">Any fiscal 26/27 · Abr 2026 – Mar 2027</div>
-    <div style="font-size:11px;color:var(--text3);margin-top:4px;opacity:.7">v4.5.6</div>
+    <div style="font-size:11px;color:var(--text3);margin-top:4px;opacity:.7">v4.5.7</div>
     <div id="login-step-boot" class="login-boot">Comprovant la sessió…</div>
     <div id="login-step-email" class="hidden">
       <label class="login-lbl" for="login-email">Correu electrònic</label>
@@ -519,7 +575,7 @@ tr:hover td{background:var(--bg2)}
     <div class="sb-bottom">
       <div class="sync-ind" style="display:flex;align-items:center;justify-content:space-between"><div style="display:flex;align-items:center;gap:6px"><div class="sync-dot" id="sync-dot"></div><span id="sync-text">Sincronitzat</span></div><button onclick="manualRefresh()" title="Actualitzar dades" style="background:none;border:none;cursor:pointer;padding:2px 4px;color:var(--text2);font-size:14px;line-height:1"><i class="ti ti-refresh"></i></button></div>
       <button class="btn-logout" onclick="signOut()"><i class="ti ti-logout" style="font-size:14px"></i> Tancar sessió</button>
-      <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:8px;opacity:.6">Falla Portal · v4.5.6</div>
+      <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:8px;opacity:.6">Falla Portal · v4.5.7</div>
     </div>
   </div>
 
@@ -1200,7 +1256,7 @@ tr:hover td{background:var(--bg2)}
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
           <div class="card-title" style="margin:0">Compromisos</div>
-          <div style="display:flex;gap:10px;align-items:center">
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
             <label style="font-size:12px;color:var(--text2);display:flex;gap:4px;align-items:center;cursor:pointer"><input type="checkbox" id="pv-tots" style="width:auto" onchange="pvRenderPagina()"> Tancats i cancel·lats</label>
             <button class="btn" id="pv-sug" onclick="pvObriSuggeriments()" title="Troba els moviments que compleixen terminis pendents"><i class="ti ti-link"></i> Suggeriments</button>
             <button class="btn btn-primary" id="pv-nou" onclick="pvObriCompromis(null)"><i class="ti ti-plus"></i> Nou compromís</button>
@@ -1270,7 +1326,7 @@ tr:hover td{background:var(--bg2)}
   </div>
   <div id="mob-menu-items"></div>
   <div onclick="signOut();closeMobMenu()" style="padding:12px 20px;font-size:14px;display:flex;align-items:center;gap:12px;cursor:pointer;color:var(--red)"><i class="ti ti-logout" style="font-size:18px"></i> Tancar sessió</div>
-  <div style="padding:6px 20px 8px;font-size:11px;color:var(--text3);text-align:center">Falla Portal · v4.5.6</div>
+  <div style="padding:6px 20px 8px;font-size:11px;color:var(--text3);text-align:center">Falla Portal · v4.5.7</div>
 </div>
 
 <div class="modal-overlay" id="modal-fons-confirm">
@@ -4837,7 +4893,7 @@ function filterHist(){
       '<td>'+m.data+'</td>'+
       '<td style="max-width:220px;overflow:hidden;text-overflow:ellipsis" title="'+(m.concepte||'')+(m.establiment?' · '+m.establiment:'')+'">'+(m.concepte||'—')+(m.establiment?' <span style="color:var(--text3)">&#183; '+m.establiment+'</span>':'')+'</td>'+
       '<td style="color:var(--text2);max-width:180px;overflow:hidden;text-overflow:ellipsis" title="'+(m.areaNom||'')+' · '+(m.delegacioNom||'')+'">'+(m.areaNom||'')+' &middot; '+(m.delegacioNom||'')+'</td>'+
-      '<td style="color:var(--text2);max-width:120px;overflow:hidden;text-overflow:ellipsis">'+(m.eventNom||'&mdash;')+'</td>'+
+      '<td'+(m.eventNom?'':' class="buit"')+' style="color:var(--text2);max-width:120px;overflow:hidden;text-overflow:ellipsis">'+(m.eventNom||'&mdash;')+'</td>'+
       '<td>'+(m.via||'&mdash;')+'</td>'+
       '<td style="color:var(--text2);max-width:120px;overflow:hidden;text-overflow:ellipsis">'+(m.responsable||'&mdash;')+'</td>'+
       '<td style="text-align:right;font-weight:500;color:'+(m.tipus==='ing'?'var(--green)':'var(--red)')+'">'+
@@ -6026,7 +6082,7 @@ function renderPressupostosEdit(){
   const subText=bloquejat?('Bloquejat per '+DB.pres_config.bloquejatPer+' el '+DB.pres_config.data):'Els responsables poden introduir i modificar els imports planificats';
   const btnHtml=canLock?('<button class="btn '+(bloquejat?'':'btn-primary')+'" onclick="'+(bloquejat?'desbloquejarpres()':'bloquejarPres()')+'" style="font-size:12px;flex-shrink:0"><i class="ti '+(bloquejat?'ti-lock-open':'ti-lock')+'"></i> '+(bloquejat?'Desbloquejar':'Bloquejar i aprovar')+'</button>'):'';
   document.getElementById('pres-estat-bar').innerHTML=
-    '<div style="display:flex;align-items:center;gap:10px;padding:12px 16px;background:'+bgColor+';border-radius:var(--r);border:0.5px solid '+borderColor+'">'+
+    '<div class="pa-estat" style="display:flex;align-items:center;gap:10px;padding:12px 16px;background:'+bgColor+';border-radius:var(--r);border:0.5px solid '+borderColor+'">'+
     '<i class="ti '+iconClass+'" style="font-size:18px;color:'+borderColor+'"></i>'+
     '<div style="flex:1">'+
     '<div style="font-weight:500;color:'+titleColor+'">'+titleText+'</div>'+
@@ -6044,7 +6100,7 @@ function renderPressupostosEdit(){
   var dif=tReal-tPla;
   var pctE=tPla>0?Math.min(100,Math.round(tReal/tPla*100)):(tReal>0?100:null);
   var cE=pctE===null?'var(--text3)':pctE>=100?'var(--red)':pctE>=75?'var(--amber)':'var(--green)';
-  let html='<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px">';
+  let html='<div class="pa-tot" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px">';
   html+='<div class="metric" style="background:var(--blue);border:0.5px solid var(--blue)"><div class="metric-label" style="color:rgba(255,255,255,0.8)">Total planificat</div><div class="metric-value" style="color:#fff">'+fmt(tPla)+'</div></div>';
   html+='<div class="metric" style="background:var(--purple);border:0.5px solid var(--purple)"><div class="metric-label" style="color:rgba(255,255,255,0.8)">Total executat</div><div class="metric-value" style="color:#fff">'+fmt(tReal)+'</div></div>';
   var difBg=dif>0?'var(--red)':dif<0?'var(--green)':'var(--gray)';
@@ -6061,9 +6117,9 @@ function renderPressupostosEdit(){
     var aCol=aDif>0?'var(--red)':aDif<0?'var(--green)':'var(--text2)';
     var aBlockId='pab'+a.id;
     html+='<div style="margin-bottom:12px">';
-    html+='<div onclick="var el=document.getElementById(\''+aBlockId+'\');el.style.display=el.style.display===\'none\'?\'block\':\'none\'" style="display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--bg2);border-radius:var(--r);cursor:pointer;margin-bottom:2px">';
+    html+='<div onclick="var el=document.getElementById(\''+aBlockId+'\');el.style.display=el.style.display===\'none\'?\'block\':\'none\'" class="pa-cap" style="display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--bg2);border-radius:var(--r);cursor:pointer;margin-bottom:2px">';
     html+='<div style="width:10px;height:10px;border-radius:50%;background:'+col+'"></div>';
-    html+='<div style="font-weight:600;flex:1">'+a.name+'</div>';
+    html+='<div class="pa-nom" style="font-weight:600;flex:1">'+a.name+'</div>';
     html+='<span style="font-size:11px;color:#fff;background:var(--blue);padding:2px 8px;border-radius:4px;min-width:70px;display:inline-block;text-align:right">'+fmt(aPla)+'</span>';
     html+='<span style="font-size:11px;color:#fff;background:var(--purple);padding:2px 8px;border-radius:4px;min-width:70px;display:inline-block;text-align:right;margin-left:4px">'+fmt(aReal)+'</span>';
     html+='<span style="font-size:11px;font-weight:600;color:#fff;background:'+aCol+';padding:2px 8px;border-radius:4px;min-width:70px;display:inline-block;text-align:right;margin-left:4px">'+(aDif>=0?'+':'')+fmt(aDif)+'</span></div>';
@@ -8094,7 +8150,7 @@ function renderCfgBancs(){
   let totIni=0,totActual=0;
   DB.config.bancs.forEach(function(b){
     const icon=b.tipus==='bank'?'ti-building-bank':b.tipus==='cash'?'ti-wallet':'ti-credit-card';
-    html+='<div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:0.5px solid var(--border)">';
+    html+='<div class="cb-fila" style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:0.5px solid var(--border)">';
     html+='<i class="ti '+icon+'" style="font-size:20px;color:var(--text2)"></i>';
     const movsBanc=(DB.moviments||[]).filter(function(m){return m.via===b.codi&&(m.anyFiscal===getAnyFiscal()||!m.anyFiscal);});
     const ingBanc=movsBanc.filter(function(m){return m.tipus==='ing';}).reduce(function(s,m){return s+m.import;},0);
@@ -8105,37 +8161,37 @@ function renderCfgBancs(){
     const saldoActual=saldoIniAf+ingBanc-gastBanc;
     totIni+=saldoIniAf;totActual+=saldoActual;
     const hasSaldo=true;// Tots els bancs configurats mostren saldo
-    html+='<div style="flex:1">'+
+    html+='<div class="cb-nom" style="flex:1">'+
       '<div style="font-weight:500">'+b.nom+'</div>'+
       '<div style="font-size:12px;color:var(--text3)">'+b.codi+
         (b.compte?' · <span style="font-family:monospace">'+b.compte+'</span>':'')+
         (saldoDataAf?' · Saldo inicial: '+fmt(saldoIniAf)+' ('+saldoDataAf+')':'')+'</div>'+
     '</div>';
     if(hasSaldo){
-      html+='<div style="text-align:right;margin-right:12px">'+
+      html+='<div class="cb-sal" style="text-align:right;margin-right:12px">'+
         '<div style="font-weight:600;font-size:16px;color:'+(saldoActual>=0?'var(--green)':'var(--red)')+'">'+fmtD(saldoActual)+'</div>'+
         '<div style="font-size:11px;color:var(--text3)">saldo actual</div>'+
       '</div>';
     }
     if(canEdit){
-      html+='<button class="btn" style="font-size:12px;margin-right:6px" data-bid="'+b.id+'" onclick="openModalBanc(this.dataset.bid)"><i class="ti ti-edit"></i> Editar</button>';
-      html+='<button class="btn" style="font-size:12px" data-bid="'+b.id+'" onclick="deleteBanc(this.dataset.bid)"><i class="ti ti-trash"></i></button>';
+      html+='<span class="cb-bot"><button class="btn" style="font-size:12px;margin-right:6px" data-bid="'+b.id+'" onclick="openModalBanc(this.dataset.bid)"><i class="ti ti-edit"></i> Editar</button>';
+      html+='<button class="btn" style="font-size:12px" data-bid="'+b.id+'" onclick="deleteBanc(this.dataset.bid)"><i class="ti ti-trash"></i></button></span>';
     }
     html+='</div>';
   });
   // Total de tots els comptes i caixes (v4.0.79): la variació respecte al saldo inicial és el resultat de l'exercici.
-  html+='<div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border2);margin-top:4px">';
+  html+='<div class="cb-fila" style="display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border2);margin-top:4px">';
   html+='<i class="ti ti-sum" style="font-size:20px;color:var(--text2)"></i>';
-  html+='<div style="flex:1">'+
+  html+='<div class="cb-nom" style="flex:1">'+
     '<div style="font-weight:600">Total</div>'+
     '<div style="font-size:12px;color:var(--text3)">Saldo inicial: '+fmtD(totIni)+' · Variació: '+(totActual-totIni>=0?'+':'-')+fmtD(totActual-totIni)+'</div>'+
   '</div>';
-  html+='<div style="text-align:right;margin-right:12px">'+
+  html+='<div class="cb-sal" style="text-align:right;margin-right:12px">'+
     '<div style="font-weight:600;font-size:16px;color:'+(totActual>=0?'var(--green)':'var(--red)')+'">'+fmtD(totActual)+'</div>'+
     '<div style="font-size:11px;color:var(--text3)">saldo actual</div>'+
   '</div>';
   // Botons invisibles perquè l'import quede alineat amb el de les files de dalt
-  if(canEdit)html+='<span style="visibility:hidden"><button class="btn" style="font-size:12px;margin-right:6px" tabindex="-1"><i class="ti ti-edit"></i> Editar</button><button class="btn" style="font-size:12px" tabindex="-1"><i class="ti ti-trash"></i></button></span>';
+  if(canEdit)html+='<span class="cb-inv" style="visibility:hidden"><button class="btn" style="font-size:12px;margin-right:6px" tabindex="-1"><i class="ti ti-edit"></i> Editar</button><button class="btn" style="font-size:12px" tabindex="-1"><i class="ti ti-trash"></i></button></span>';
   html+='</div>';
   const movsAf=(DB.moviments||[]).filter(function(m){return(m.anyFiscal===getAnyFiscal()||!m.anyFiscal)&&m.via!=='app';});
   const nTraspAf=movsAf.filter(esTraspas).length;
@@ -8346,9 +8402,9 @@ function renderCfgRegles(){
       html+='<div class="card" style="padding:0;overflow:hidden">';
       regles.forEach(function(r,i){
         const tipusColor=r.tipus==='auto'?'p-ok':r.tipus==='tpv'?'p-info':'p-warn';
-        html+='<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:0.5px solid var(--border);'+(r.activa?'':'opacity:.5')+'">';
+        html+='<div class="rg-fila" style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:0.5px solid var(--border);'+(r.activa?'':'opacity:.5')+'">';
         html+='<div style="font-size:12px;font-weight:600;color:var(--text3);width:20px;text-align:center">'+r.prioritat+'</div>';
-        html+='<div style="flex:1;min-width:0">';
+        html+='<div class="rg-cos" style="flex:1;min-width:0">';
         html+='<div style="font-family:monospace;font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+r.patrons+'</div>';
         if(r.tipus==='auto'){
           html+='<div style="font-size:12px;color:var(--text2);margin-top:2px">'+

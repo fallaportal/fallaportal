@@ -1,5 +1,5 @@
 // Falla Portal — Service Worker v4.0.1
-const BUILD_VERSION = '4506';
+const BUILD_VERSION = '4507';
 const CACHE_NAME = 'falla-portal-v' + BUILD_VERSION;
 const BASE = '';
 
