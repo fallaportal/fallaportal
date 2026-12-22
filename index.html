@@ -100,6 +100,7 @@ body:has(#login-screen:not(.hidden)) #mobile-nav,body:has(#noauth-screen:not(.hi
 .pv-tile .v{font-size:20px;font-weight:600;white-space:nowrap}
 .pv-tile .s{font-size:11px;color:var(--text3);margin-top:2px}
 .pv-tile.heroi{background:var(--green-bg)}.pv-tile.heroi .l{color:var(--green-text)}.pv-tile.heroi .v{color:var(--green-text);font-size:26px}
+.pv-tile{container-type:inline-size}   /* per a la mida de la xifra (pvMidaXifra), en cqi = % de l'ample de la tessel·la */
 .pv-tile.heroi.neg{background:var(--red-bg)}.pv-tile.heroi.neg .l,.pv-tile.heroi.neg .v{color:var(--red-text)}
 .pv-ok{color:var(--green)}.pv-no{color:var(--red)}
 .pv-mesos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}   /* 12 mesos de l'exercici: sis a dalt i sis a baix */
@@ -522,7 +523,7 @@ tr:hover td{background:var(--bg2)}
     <div class="login-logo">Falla <span>Portal</span></div>
     <div class="login-sub">Sistema de gestió financera</div>
     <div class="login-fiscal">Any fiscal 26/27 · Abr 2026 – Mar 2027</div>
-    <div style="font-size:11px;color:var(--text3);margin-top:4px;opacity:.7">v4.5.7</div>
+    <div style="font-size:11px;color:var(--text3);margin-top:4px;opacity:.7">v4.5.8</div>
     <div id="login-step-boot" class="login-boot">Comprovant la sessió…</div>
     <div id="login-step-email" class="hidden">
       <label class="login-lbl" for="login-email">Correu electrònic</label>
@@ -575,7 +576,7 @@ tr:hover td{background:var(--bg2)}
     <div class="sb-bottom">
       <div class="sync-ind" style="display:flex;align-items:center;justify-content:space-between"><div style="display:flex;align-items:center;gap:6px"><div class="sync-dot" id="sync-dot"></div><span id="sync-text">Sincronitzat</span></div><button onclick="manualRefresh()" title="Actualitzar dades" style="background:none;border:none;cursor:pointer;padding:2px 4px;color:var(--text2);font-size:14px;line-height:1"><i class="ti ti-refresh"></i></button></div>
       <button class="btn-logout" onclick="signOut()"><i class="ti ti-logout" style="font-size:14px"></i> Tancar sessió</button>
-      <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:8px;opacity:.6">Falla Portal · v4.5.7</div>
+      <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:8px;opacity:.6">Falla Portal · v4.5.8</div>
     </div>
   </div>
 
@@ -1326,7 +1327,7 @@ tr:hover td{background:var(--bg2)}
   </div>
   <div id="mob-menu-items"></div>
   <div onclick="signOut();closeMobMenu()" style="padding:12px 20px;font-size:14px;display:flex;align-items:center;gap:12px;cursor:pointer;color:var(--red)"><i class="ti ti-logout" style="font-size:18px"></i> Tancar sessió</div>
-  <div style="padding:6px 20px 8px;font-size:11px;color:var(--text3);text-align:center">Falla Portal · v4.5.7</div>
+  <div style="padding:6px 20px 8px;font-size:11px;color:var(--text3);text-align:center">Falla Portal · v4.5.8</div>
 </div>
 
 <div class="modal-overlay" id="modal-fons-confirm">
@@ -4155,7 +4156,7 @@ function renderDashboard(){
     }else{paCard.style.display='none';}
   }
   // Alertes
-  document.getElementById('dash-alerts').innerHTML='<div class="alert-item" style="background:var(--green-bg)"><i class="ti ti-circle-check" style="color:var(--green)"></i><span>Tot dins dels límits pressupostaris</span></div>';
+  document.getElementById('dash-alerts').innerHTML='<div class="alert-item" style="background:var(--green-bg);color:var(--green-text)"><i class="ti ti-circle-check" style="color:var(--green)"></i><span>Tot dins dels límits pressupostaris</span></div>';
   // Fons delegats
   const af2=af;
   const allUsuaris=DB.config.usuaris||[];
@@ -4678,16 +4679,14 @@ function renderHistorial(){
   const af=getAnyFiscal();
   const myDelegsH=getMyDelegacions();
   const delegsUsades=new Set((DB.moviments||[]).filter(m=>!m.anyFiscal||m.anyFiscal===af).map(m=>m.delegacioId).filter(Boolean));
-  // E6: per a area/delegat, no mostrar opció "Totes les delegacions"
-  delegSel.innerHTML=canViewAllH?'<option value="">Totes les delegacions</option>':'';
+  // «Totes les delegacions» també per a area/delegat: la llista ja és només del seu abast (filterHist), i sense l'opció
+  // el desplegable quedava en blanc
+  delegSel.innerHTML='<option value="">Totes les delegacions</option>';
   (DB.config.delegacions||[]).filter(d=>delegsUsades.has(d.id)&&(canViewAllH||myDelegsH.includes(d.id))).forEach(d=>{
     const o=document.createElement('option');o.value=d.id;o.textContent=d.name;delegSel.appendChild(o);
   });
-  if(canViewAllH){
-    delegSel.value=curDeleg;
-  }else{
-    delegSel.value='';
-  }
+  delegSel.value=curDeleg;
+  if(delegSel.value!==curDeleg)delegSel.value='';   // la triada ja no hi és: un valor inexistent deixaria el desplegable en blanc
   // Vies
   const viaSel=document.getElementById('hist-via');
   const curVia=viaSel.value;
@@ -7112,19 +7111,28 @@ function pvCtx(d){
   return{af:getAnyFiscal(),avui:todayISO(),bancs:DB.config.bancs||[],saldos:DB.saldos||{},moviments:DB.moviments||[],
     passiu:DB.config.fappPassiu||null,compromisos:d.compromisos,reservaMinima:d.cfg.reserva_minima,seguretatIngressos:d.cfg.seguretat_ingressos,app:d.cfg.app||null,factorApp:d.cfg.factor_prudencia_events,diesAvis:d.cfg.dies_avis_extracte,extractes:d.extractes};
 }
+// Mida de les xifres de les tessel·les: com més caràcters, més menuda, perquè sempre càpien (una xifra llarga com «−10.681,10 €» eixia de la
+// tessel·la). Totes les d'un grup amb la mida de la més llarga, perquè es vegen iguals; mai més grans que `max`. 188/n cqi deixa un 7 % de marge
+// (cada caràcter fa ~0,49 em). Sense cqi (navegadors antics) l'estil en línia s'ignora i val la mida del full d'estil.
+function pvMidaXifra(textos,max){
+  const n=Math.max.apply(null,textos.map(function(t){return String(t).length;}).concat(1));
+  return'font-size:min('+max+'px,'+(188/n).toFixed(1)+'cqi)';
+}
 function pvSgn(v,c){return(v<0?'−':'')+(c?fmt(v):fmtD(v));}   // c: sense decimals (fitxes dels mesos)
 function pvSgnMes(v,c){return v?(v>0?'+':'−')+(c?fmt(v):fmtD(v)):'—';}
 // Diners lliures: la xifra gran, la fórmula en tessel·les i els controls de fiabilitat plegats.
 function pvHtmlLliures(r,pl){
-  const tile=function(l,v,sub,cls){return'<div class="pv-tile'+(cls?' '+cls:'')+'"><div class="l">'+l+'</div><div class="v">'+v+'</div>'+(sub?'<div class="s">'+sub+'</div>':'')+'</div>';};
+  const xs=[pvSgn(pl.minim.marge),pvSgn(r.saldoComptes),'− '+fmtD(r.passiu),'− '+fmtD(r.reserva),'− '+fmtD(r.compromisos),'+ '+fmtD(r.ingressosPendents)];
+  const midaH=pvMidaXifra(xs.slice(0,1),26),midaN=pvMidaXifra(xs.slice(1),20);
+  const tile=function(l,v,sub,cls){return'<div class="pv-tile'+(cls?' '+cls:'')+'"><div class="l">'+l+'</div><div class="v" style="'+(cls&&cls.indexOf('heroi')===0?midaH:midaN)+'">'+v+'</div>'+(sub?'<div class="s">'+sub+'</div>':'')+'</div>';};
   const fp=DB.config.fappPassiu;
   let h='<div class="pv-tiles">'
-    +tile('Es pot gastar',pvSgn(pl.minim.marge),(pl.minim.mes?'al pitjor moment: '+pvEtiquetaMes(pl.minim.mes):'ara mateix')+' · sense baixar del mínim','heroi'+(pl.minim.marge<0?' neg':''))
-    +tile('Saldo de comptes',pvSgn(r.saldoComptes),r.comptes.length+' comptes')
-    +tile('Passiu falles.app','− '+fmtD(r.passiu),r.passiu&&fp?fmtDt(fp.data):'sense registrar')
-    +tile('Reserva mínima','− '+fmtD(r.reserva),'la fixa la junta')
-    +tile('Despeses compromeses','− '+fmtD(r.compromisos),'pendents de pagar')
-    +tile('Ingressos compromesos','+ '+fmtD(r.ingressosPendents),'pendents de cobrar (quotes…, al '+Math.round(r.seguretat*100)+' %)')
+    +tile('Es pot gastar',xs[0],(pl.minim.mes?'al pitjor moment: '+pvEtiquetaMes(pl.minim.mes):'ara mateix')+' · sense baixar del mínim','heroi'+(pl.minim.marge<0?' neg':''))
+    +tile('Saldo de comptes',xs[1],r.comptes.length+' comptes')
+    +tile('Passiu falles.app',xs[2],r.passiu&&fp?fmtDt(fp.data):'sense registrar')
+    +tile('Reserva mínima',xs[3],'la fixa la junta')
+    +tile('Despeses compromeses',xs[4],'pendents de pagar')
+    +tile('Ingressos compromesos',xs[5],'pendents de cobrar (quotes…, al '+Math.round(r.seguretat*100)+' %)')
     +'</div>';
   const av=[];
   r.controls.comptes.forEach(function(c){
@@ -7166,10 +7174,11 @@ function pvGrafic(pl){
 function pvHtmlPla(pl){
   const ing=pl.mesos.reduce(function(s,m){return s+m.ingressos;},0),des=pl.mesos.reduce(function(s,m){return s+m.despeses;},0);
   const fin=pl.mesos.length?pl.mesos[pl.mesos.length-1].saldo:pl.inici.saldo,llindar=pl.mesos.length?pl.mesos[pl.mesos.length-1].llindar:pl.inici.passiu+pl.inici.reserva;
-  const tile=function(l,v,cls,sub){return'<div class="pv-tile"><div class="l">'+l+'</div><div class="v '+(cls||'')+'">'+v+'</div>'+(sub?'<div class="s">'+sub+'</div>':'')+'</div>';};
+  const xs=['+'+fmtD(ing),'−'+fmtD(des),pvSgnMes(Math.round((ing-des)*100)/100),pvSgn(fin)],mida=pvMidaXifra(xs,20);
+  const tile=function(l,v,cls,sub){return'<div class="pv-tile"><div class="l">'+l+'</div><div class="v '+(cls||'')+'" style="'+mida+'">'+v+'</div>'+(sub?'<div class="s">'+sub+'</div>':'')+'</div>';};
   let h='<div class="card-title">Pla mensual <span>real fins avui · previsió fins al '+fmtDt(pl.fi)+'</span></div>'
-    +'<div class="pv-tiles">'+tile('Ingressos del període','+'+fmtD(ing),'pv-ok','des de l\'1/05 · real + previst')+tile('Despeses del període','−'+fmtD(des),'pv-no','real + previst')
-    +tile('Resultat',pvSgnMes(Math.round((ing-des)*100)/100),ing-des<0?'pv-no':'pv-ok')+tile('Saldo al final',pvSgn(fin),fin<llindar?'pv-no':'pv-ok','cal ≥ '+fmtD(llindar)+' (passiu que queda + reserva)')+'</div>';
+    +'<div class="pv-tiles">'+tile('Ingressos del període',xs[0],'pv-ok','des de l\'1/05 · real + previst')+tile('Despeses del període',xs[1],'pv-no','real + previst')
+    +tile('Resultat',xs[2],ing-des<0?'pv-no':'pv-ok')+tile('Saldo al final',xs[3],fin<llindar?'pv-no':'pv-ok','cal ≥ '+fmtD(llindar)+' (passiu que queda + reserva)')+'</div>';
   h+=pvGrafic(pl);
   h+='<div class="pv-mesos">';
   pl.mesos.forEach(function(m){
